@@ -28,7 +28,15 @@ description = "Jqwik Mockito support module"
 repositories {
 	mavenLocal()
 	mavenCentral()
-	maven(url = "https://s01.oss.sonatype.org/content/repositories/snapshots")
+	// The jqwik fork core is published to GitHub Packages. Reading needs a token with read:packages:
+	// gpr.user / gpr.key in ~/.gradle/gradle.properties, or GITHUB_ACTOR / GPR_TOKEN / GITHUB_TOKEN in CI.
+	maven {
+		url = uri("https://maven.pkg.github.com/eoliphan/jqwik-fork")
+		credentials {
+			username = (project.findProperty("gpr.user") as String?) ?: System.getenv("GITHUB_ACTOR")
+			password = (project.findProperty("gpr.key") as String?) ?: System.getenv("GPR_TOKEN") ?: System.getenv("GITHUB_TOKEN")
+		}
+	}
 }
 
 tasks.jar {
@@ -69,31 +77,19 @@ dependencies {
 
 	testImplementation("org.junit.jupiter:junit-jupiter:${junitJupiterVersion}")
 	testImplementation("org.assertj:assertj-core:${assertJVersion}")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitJupiterVersion}")
 	testImplementation("org.mockito:mockito-junit-jupiter:${mockitoVersion}")
 }
 
 publishing {
 	repositories {
 		maven {
-			// hint: credentials are in ~/.gradle/gradle.properties
-			// Since June 2024 Sonatype seems to require a token for publishing
-			val repoUsername: String = project.findProperty("tokenUsername") as? String ?: ""
-			val repoPassword: String = project.findProperty("tokenPassword") as? String ?: ""
-
+			name = "GitHubPackages"
+			url = uri("https://maven.pkg.github.com/eoliphan/jqwik-fork-mockito")
 			credentials {
-				username = repoUsername
-				password = repoPassword
+				username = (project.findProperty("gpr.user") as String?) ?: System.getenv("GITHUB_ACTOR")
+				password = (project.findProperty("gpr.key") as String?) ?: System.getenv("GITHUB_TOKEN")
 			}
-
-			val releasesRepoUrl = "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
-			val snapshotsRepoUrl = "https://s01.oss.sonatype.org/content/repositories/snapshots/"
-			url = uri(
-				if (isSnapshotRelease) {
-					snapshotsRepoUrl
-				} else {
-					releasesRepoUrl
-				}
-			)
 		}
 	}
 	publications {
@@ -135,11 +131,11 @@ publishing {
 }
 
 signing {
-	if (!isSnapshotRelease) {
+	if (!isSnapshotRelease && project.hasProperty("signing.keyId")) {
 		sign(publishing.publications["jqwikMockito"])
 	}
 }
 
 tasks.wrapper {
-	gradleVersion = "8.11.1" // upgrade with: ./gradlew wrapper
+	gradleVersion = "9.8.0" // upgrade with: ./gradlew wrapper
 }
