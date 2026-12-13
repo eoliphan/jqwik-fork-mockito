@@ -16,9 +16,9 @@ val junitJupiterVersion = "6.1.3"
 val opentest4jVersion = "1.3.0"
 val assertJVersion = "3.27.7"
 val mockitoVersion = "5.25.0"
-val jqwikVersion = "2.0.0-SNAPSHOT"
+val jqwikVersion = "1.11.0-RC2"
 val lombokVersion = "1.18.38"
-val jqwikMockitoVersion = "2.0.0-SNAPSHOT"
+val jqwikMockitoVersion = "1.1.0-SNAPSHOT"
 val isSnapshotRelease = isSnapshotRelease(jqwikMockitoVersion)
 
 group = moduleGroupId
@@ -26,17 +26,7 @@ version = jqwikMockitoVersion
 description = "Jqwik Mockito support module"
 
 repositories {
-	mavenLocal()
 	mavenCentral()
-	// The jqwik fork core is published to GitHub Packages. Reading needs a token with read:packages:
-	// gpr.user / gpr.key in ~/.gradle/gradle.properties, or GITHUB_ACTOR / GPR_TOKEN / GITHUB_TOKEN in CI.
-	maven {
-		url = uri("https://maven.pkg.github.com/eoliphan/jqwik-fork")
-		credentials {
-			username = (project.findProperty("gpr.user") as String?) ?: System.getenv("GITHUB_ACTOR")
-			password = (project.findProperty("gpr.key") as String?) ?: System.getenv("GPR_TOKEN") ?: System.getenv("GITHUB_TOKEN")
-		}
-	}
 }
 
 tasks.jar {
@@ -84,11 +74,12 @@ dependencies {
 publishing {
 	repositories {
 		maven {
-			name = "GitHubPackages"
-			url = uri("https://maven.pkg.github.com/eoliphan/jqwik-fork-mockito")
+			name = "CentralPortal"
+			// Staging API of the Central Portal. signalPublishToCentral.sh moves the deployment into the portal.
+			url = uri("https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/")
 			credentials {
-				username = (project.findProperty("gpr.user") as String?) ?: System.getenv("GITHUB_ACTOR")
-				password = (project.findProperty("gpr.key") as String?) ?: System.getenv("GITHUB_TOKEN")
+				username = (project.findProperty("centralUsername") as String?) ?: System.getenv("MAVEN_CENTRAL_USERNAME")
+				password = (project.findProperty("centralPassword") as String?) ?: System.getenv("MAVEN_CENTRAL_PASSWORD")
 			}
 		}
 	}
@@ -111,13 +102,18 @@ publishing {
 				developers {
 					developer {
 						id = "agustafson-atl"
-						name = "Andrew Gustafson"
-						email = "agustafson@atlassian.com"
+						name = "Andrew Gustafson (original author)"
+						url = "https://github.com/agustafson-atl"
 					}
 					developer {
-						id = githubProjectName
-						name = "Johannes Link"
-						email = "business@johanneslink.net"
+						id = "jlink"
+						name = "Johannes Link (original author)"
+						url = "https://github.com/jlink"
+					}
+					developer {
+						id = "eoliphan"
+						name = "eoliphan"
+						url = "https://github.com/eoliphan"
 					}
 				}
 				scm {
@@ -131,7 +127,11 @@ publishing {
 }
 
 signing {
-	if (!isSnapshotRelease && project.hasProperty("signing.keyId")) {
+	val inMemoryKey = System.getenv("SIGNING_KEY")
+	if (!isSnapshotRelease && (inMemoryKey != null || project.hasProperty("signing.keyId"))) {
+		if (inMemoryKey != null) {
+			useInMemoryPgpKeys(inMemoryKey, System.getenv("SIGNING_PASSWORD"))
+		}
 		sign(publishing.publications["jqwikMockito"])
 	}
 }

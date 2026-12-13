@@ -1,21 +1,17 @@
+# Publishes to Maven Central (group io.github.eoliphan) when a GitHub release is published.
+# The release tag sets the version, for example tag v1.1.0 publishes 1.1.0.
 name: Publish
 
 on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+  release:
+    types: [ published ]
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      GITHUB_ACTOR: ${{ github.actor }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GPR_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -23,4 +19,17 @@ jobs:
           java-version: '21'
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew publish -x check --console=plain
+      - name: Set release version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sed -i -E "s/(jqwikMockitoVersion = ['\"]).*(['\"])/\1${VERSION}\2/" build.gradle.kts
+          grep -n "jqwikMockitoVersion =" build.gradle.kts
+      - name: Publish to the staging API
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: ./gradlew publish -x check --console=plain
+      - name: Release the deployment in the Central Portal
+        run: ./signalPublishToCentral.sh "${{ secrets.MAVEN_CENTRAL_USERNAME }}" "${{ secrets.MAVEN_CENTRAL_PASSWORD }}"
