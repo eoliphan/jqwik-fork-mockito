@@ -8,16 +8,17 @@ fun isSnapshotRelease(versionString: String): Boolean {
 	return versionString.endsWith("SNAPSHOT")
 }
 
-val githubProjectName = "jqwik-team"
+val githubProjectName = "eoliphan"
 val artifactId = "jqwik-mockito"
-val moduleGroupId = "net.jqwik"
-val junitJupiterVersion = "5.11.2"
+val repoName = "jqwik-fork-mockito"
+val moduleGroupId = "io.github.eoliphan"
+val junitJupiterVersion = "6.1.3"
 val opentest4jVersion = "1.3.0"
-val assertJVersion = "3.26.3"
-val mockitoVersion = "4.11.0" // Mockito 5+ no longer supports Java 8
-val jqwikVersion = "1.9.2"
-val lombokVersion = "1.18.34"
-val jqwikMockitoVersion = "1.0.1-SNAPSHOT"
+val assertJVersion = "3.27.7"
+val mockitoVersion = "5.25.0"
+val jqwikVersion = "2.0.0-SNAPSHOT"
+val lombokVersion = "1.18.38"
+val jqwikMockitoVersion = "2.0.0-SNAPSHOT"
 val isSnapshotRelease = isSnapshotRelease(jqwikMockitoVersion)
 
 group = moduleGroupId
@@ -25,6 +26,7 @@ version = jqwikMockitoVersion
 description = "Jqwik Mockito support module"
 
 repositories {
+	mavenLocal()
 	mavenCentral()
 	maven(url = "https://s01.oss.sonatype.org/content/repositories/snapshots")
 }
@@ -41,7 +43,7 @@ java {
 	withJavadocJar()
 	withSourcesJar()
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(8)
+		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
 
@@ -58,7 +60,7 @@ tasks.test {
 
 dependencies {
 	api("org.opentest4j:opentest4j:${opentest4jVersion}")
-	api("net.jqwik:jqwik:${jqwikVersion}")
+	api("io.github.eoliphan:jqwik:${jqwikVersion}")
 	compileOnly("org.mockito:mockito-core:${mockitoVersion}")
 	compileOnly("org.mockito:mockito-junit-jupiter:${mockitoVersion}")
 
@@ -103,7 +105,7 @@ publishing {
 				groupId = moduleGroupId
 				name = artifactId
 				description = "Jqwik Mockito support module"
-				url = "https://github.org/$githubProjectName/$artifactId"
+				url = "https://github.com/$githubProjectName/$repoName"
 				licenses {
 					license {
 						name = "Eclipse Public License - v 2.0"
@@ -123,9 +125,9 @@ publishing {
 					}
 				}
 				scm {
-					connection = "scm:git:git://github.com/$githubProjectName/$artifactId.git"
-					developerConnection = "scm:git:git://github.com/$githubProjectName/$artifactId.git"
-					url = "https://github.com/$githubProjectName/$artifactId"
+					connection = "scm:git:git://github.com/$githubProjectName/$repoName.git"
+					developerConnection = "scm:git:git://github.com/$githubProjectName/$repoName.git"
+					url = "https://github.com/$githubProjectName/$repoName"
 				}
 			}
 		}

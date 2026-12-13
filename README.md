@@ -1,3 +1,8 @@
+> **Unofficial fork.** Community fork of [jqwik-mockito](https://github.com/jqwik-team/jqwik-mockito) by its original authors,
+> licensed under EPL-2.0. It is not affiliated with or endorsed by the jqwik team.
+> It targets the [jqwik fork](https://github.com/eoliphan/jqwik-fork) (JUnit 6, Java 17) and uses
+> Maven group `io.github.eoliphan`. Java packages are unchanged.
+
 # Mockito Support for jqwik
 
 Provides `net.jqwik.api.lifecycle.LifecycleHook`s to enable usage of Mockito
